@@ -242,12 +242,10 @@ int main (int argc, char* argv[]){
 			// el redir y fork para el & se hace aqui
 			int hayredir = 0;
 			int fout;
-			int ori_stdout = dup(STDOUT_FILENO);
-			int ori_stderr = dup(STDERR_FILENO);
 			int num_comandos;
+			int lanzados = 0;
 
 			char*** comandos = div_paralelo(buffdiv, buffdivlong, &num_comandos);
-			int fallo_redir = 0;
 			if (comandos==NULL){
 					char error_message[30] = "An error has occurred\n";
 					fprintf(stderr, "%s", error_message);
@@ -264,7 +262,6 @@ int main (int argc, char* argv[]){
 
 						char error_message[30] = "An error has occurred\n";
 						fprintf(stderr, "%s", error_message);
-						fallo_redir = 1;
 						break;
 					}
 			
@@ -290,24 +287,21 @@ int main (int argc, char* argv[]){
 
 						if(comando_actual[0] !=NULL&& strcmp(comando_actual[0], "\0") && execvp(comando_actual[0], comando_actual) == -1){
 							char error_message[30] = "An error has occurred\n";
-							fprintf(stderr, "%s", error_message);									}else{							
-							if(hayredir){
-								close(fout);
-								dup2(ori_stdout,1);
-								dup2(ori_stderr, 2);
-							}
+							fprintf(stderr, "%s", error_message);
+						}
 
-							
-						}	
+						exit(1);
+					}
+					// el padre ya no necesita el fichero de la redireccion
+					if (hayredir){
+						close(fout);
+					}
+					lanzados++;
+				}
 
-							exit(1);
-					}
-				}			
-			
-				if (!fallo_redir){
-					for(int i =0; i< num_comandos; i++){
-						wait(NULL);
-					}
+				// esperar solo a los hijos lanzados, aunque falle una redireccion
+				for(int i =0; i< lanzados; i++){
+					wait(NULL);
 				}
 
 				free(comandos);
