@@ -1,0 +1,17 @@
+# Binarios compilados
+laboratorio-eso/Practica1/*/UVa*
+!laboratorio-eso/Practica1/*/UVa*.c
+laboratorio-eso/Practica2/UVash
+*.o
+
+# Salida generada por los tests
+tests-out/
+
+# Editores y sistema
+*.swp
+*.swo
+*~
+.vscode/
+.claude/
+Thumbs.db
+.DS_Store
